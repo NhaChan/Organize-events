@@ -59,13 +59,19 @@ class EventBlogTest extends TestCase
         }
     }
 
-    public function test_home_uses_latest_child_categories_for_service_cards(): void
+    public function test_home_prioritizes_featured_services_then_shows_latest_child_categories(): void
     {
-        $expectedIds = Category::query()
+        $prioritySlugs = ['ao-thuat', 'chu-he', 'dich-vu-lam-keo-bong-gon', 'bap-rang-bo'];
+        $categories = Category::query()
             ->whereNotNull('parent_id')
             ->latest('created_at')
             ->latest('id')
-            ->limit(8)
+            ->get();
+        $expectedIds = collect($prioritySlugs)
+            ->map(fn ($slug) => $categories->firstWhere('slug', $slug))
+            ->filter()
+            ->concat($categories->whereNotIn('slug', $prioritySlugs))
+            ->take(8)
             ->pluck('id')
             ->all();
 

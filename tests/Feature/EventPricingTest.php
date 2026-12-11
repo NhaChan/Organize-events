@@ -50,9 +50,9 @@ class EventPricingTest extends TestCase
 
             $this->get(route('events'))
                 ->assertOk()
-                ->assertSee('<del>1.200.000₫</del>', false)
-                ->assertSee('900.000₫')
-                ->assertSee('-25%');
+                ->assertDontSee('class="product-price', false)
+                ->assertDontSee('900.000₫')
+                ->assertDontSee('-25%');
 
             $this->get(route('event', $pricedEvent))
                 ->assertOk()
@@ -79,7 +79,7 @@ class EventPricingTest extends TestCase
 
             $this->get(route('events'))
                 ->assertOk()
-                ->assertSee('Giá liên hệ');
+                ->assertDontSee('Giá liên hệ');
 
             $this->get(route('event', $contactEvent))
                 ->assertOk()

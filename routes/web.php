@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\ServiceVideoController;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -62,7 +63,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
 
         Route::get('/settings/site', [AdminController::class, 'settings'])->name('settings');
+        Route::get('/service-videos', [ServiceVideoController::class, 'index'])->name('videos.index');
+        Route::post('/service-videos', [ServiceVideoController::class, 'store'])->name('videos.store');
+        Route::delete('/service-videos/{video}', [ServiceVideoController::class, 'destroy'])->whereUuid('video')->name('videos.destroy');
         Route::post('/settings/site', [AdminController::class, 'saveSettings'])->name('settings.save');
+        Route::post('/settings/site/banner-images', [AdminController::class, 'saveBannerImages'])->name('settings.banner-images.save');
+        Route::post('/settings/site/banner-images/order', [AdminController::class, 'reorderBannerImages'])->name('settings.banner-images.order');
+        Route::delete('/settings/site/banner-images/{banner}', [AdminController::class, 'deleteBannerImage'])->whereUuid('banner')->name('settings.banner-images.delete');
     });
 });
 

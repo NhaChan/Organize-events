@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Event;
+use App\Models\EventImage;
 use App\Support\SiteSettings;
 use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
+    private const PRIORITY_SERVICE_SLUGS = ['ao-thuat', 'chu-he', 'dich-vu-lam-keo-bong-gon', 'bap-rang-bo'];
+
     private function base(array $data = []): array
     {
         $sidebarCategories = request()->routeIs('home')
@@ -40,6 +43,7 @@ class SiteController extends Controller
             'serviceCategories' => Category::query()
                 ->whereNotNull('parent_id')
                 ->with(['page', 'parent:id,name,slug'])
+                ->orderByRaw('CASE slug WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 ELSE 4 END', self::PRIORITY_SERVICE_SLUGS)
                 ->latest('created_at')
                 ->latest('id')
                 ->limit(8)
@@ -49,7 +53,62 @@ class SiteController extends Controller
                 ->latest()
                 ->limit(8)
                 ->get(),
+            'carouselEvents' => $this->carouselEvents(),
+            'collagePhotos' => $this->collagePhotos(),
         ]));
+    }
+
+    private function carouselEvents()
+    {
+        $eligible = Event::query()->where('status', 'published')
+            ->whereNotNull('thumbnail')->where('thumbnail', '<>', '');
+
+        // Select one latest illustrated post per priority category in a single query.
+        $featured = (clone $eligible)->with('category')
+            ->where(function ($query) use ($eligible) {
+                foreach (self::PRIORITY_SERVICE_SLUGS as $slug) {
+                    $query->orWhere('id', '=', (clone $eligible)->select('id')
+                        ->whereHas('category', fn ($category) => $category->where('slug', $slug))
+                        ->latest()->latest('id')->limit(1));
+                }
+            })->get()
+            ->sortBy(fn ($event) => array_search($event->category->slug, self::PRIORITY_SERVICE_SLUGS, true))
+            ->values();
+
+        $remaining = (clone $eligible)->with('category')
+            ->whereNotIn('id', $featured->modelKeys())
+            ->latest()->latest('id')->limit(5 - $featured->count())->get();
+
+        return $featured->concat($remaining)->values();
+    }
+
+    private function collagePhotos()
+    {
+        $thumbnails = Event::query()->where('status', 'published')
+            ->whereNotNull('thumbnail')->where('thumbnail', '<>', '')
+            ->inRandomOrder()->limit(8)->get()
+            ->map(fn ($event) => [
+                'path' => str_contains($event->thumbnail, '/') ? 'storage/'.$event->thumbnail : 'uploads/thumbnails/'.$event->thumbnail,
+                'alt' => $event->thumbnail_alt ?: $event->title,
+                'fit' => $event->thumbnail_fit ?: 'cover',
+                'position' => $event->thumbnail_position_y ?? 50,
+                'href' => route('event', $event),
+            ]);
+
+        $gallery = EventImage::query()->with('event:id,title,slug')
+            ->whereHas('event', fn ($query) => $query->where('status', 'published'))
+            ->whereNotNull('image_path')->where('image_path', '<>', '')
+            ->inRandomOrder()->limit(8)->get()
+            ->map(fn ($image) => [
+                'path' => str_contains($image->image_path, '/') ? 'storage/'.$image->image_path : 'uploads/events/'.$image->image_path,
+                'alt' => $image->alt_text ?: $image->title ?: $image->event->title,
+                'fit' => $image->display_fit ?: 'cover',
+                'position' => $image->position_y ?? 50,
+                'href' => route('event', $image->event),
+            ]);
+
+        return $thumbnails->concat($gallery)->unique('path')->shuffle()->take(8)->values()
+            ->map(fn ($photo) => array_merge($photo, ['src' => asset($photo['path'])]));
     }
 
     public function events(Request $request)

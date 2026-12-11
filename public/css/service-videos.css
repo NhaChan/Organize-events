@@ -1,0 +1,28 @@
+.home-page .service-videos-section { padding: 32px 24px 64px; }
+.service-video-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+.service-video-entry { min-width: 0; }
+.service-video-delete { margin-top: 12px; }
+.service-video-card { display: block; width: 100%; min-width: 0; overflow: hidden; padding: 0; text-align: left; font: inherit; color: #432b1c; border: 1px solid #e7cfb8; border-radius: 20px; background: #fffdf9; cursor: pointer; box-shadow: 0 6px 20px #713a200d; }
+.service-video-cover { display: grid; place-items: center; position: relative; aspect-ratio: 16/9; overflow: hidden; background: radial-gradient(circle at center,#f5d9b5,#e9c19a); }
+.service-video-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.service-video-play { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #713a20e8; color: #fff; font-size: 24px; box-shadow: 0 4px 20px #432b1c30; }
+.service-video-title { display: block; padding: 18px 20px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.service-video-card:hover { border-color: #c48350; }
+.service-video-card:hover .service-video-play { background: #a04b1e; }
+.service-video-card:focus-visible { outline: 3px solid #b85a23; outline-offset: 4px; }
+html.service-video-open { overflow: hidden; }
+.service-video-modal { width: min(1100px,calc(100% - 32px)); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); box-sizing: border-box; margin: auto; padding: 0; border: 0; border-radius: 16px; background: #fff6e9; color: #432b1c; }
+.service-video-modal::backdrop { background: #1b120fe8; }
+.service-video-dialog-content { position: relative; }
+.service-video-close { position: absolute; z-index: 2; top: 8px; right: 8px; width: 44px; height: 44px; border: 1px solid #ffffff80; border-radius: 50%; color: #fff; background: #17110fcc; font-size: 30px; cursor: pointer; }
+.service-video-modal video { display: block; width: 100%; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); aspect-ratio: 16/9; object-fit: contain; background: #17110f; }
+.service-video-error { margin: 0; padding: 12px 16px; line-height: 1.6; }
+.service-video-close:focus-visible { outline: 3px solid #b85a23; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .home-page .service-videos-section { padding: 24px 20px 40px; }
+    .service-video-grid { gap: 12px; }
+    .service-video-card { border-radius: 14px; }
+    .service-video-play { width: 44px; height: 44px; font-size: 18px; }
+    .service-video-title { padding: 12px; font-size: .85rem; }
+    .service-video-modal { width: calc(100% - 16px); }
+}

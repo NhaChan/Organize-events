@@ -168,11 +168,15 @@ class AdminController extends Controller
             $data['thumbnail'] = ImageOptimizer::store($request->file('thumbnail'), 'thumbnails', 1600);
         }
 
-        if (($data['status'] ?? null) === 'published' && blank($event->published_at)) {
-            $data['published_at'] = now();
+        $savedAt = now();
+        if (($data['status'] ?? null) === 'published') {
+            $data['published_at'] = $savedAt;
         }
 
-        $event->fill($data)->save();
+        $event->fill($data);
+        // Image-only edits and saves with unchanged fields still refresh the save time.
+        $event->updated_at = $savedAt;
+        $event->save();
         foreach (array_diff($oldInlineImagePaths, $this->inlineContentImagePaths($event->content)) as $removedInlineImage) {
             $this->removeFile($removedInlineImage);
         }
@@ -596,9 +600,83 @@ class AdminController extends Controller
                 ->unique()
                 ->implode("\n");
         }
-        SiteSettings::save($data);
+        SiteSettings::save(array_merge(SiteSettings::all(), $data));
 
         return back()->with('success', 'Đã cập nhật thông tin website.');
+    }
+
+    public function saveBannerImages(Request $request)
+    {
+        $request->validate([
+            'banner_images' => ['required', 'array', 'min:1', 'max:5'],
+            'banner_images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ], [
+            'banner_images.required' => 'Vui lòng chọn ít nhất một ảnh banner.',
+            'banner_images.max' => 'Mỗi lần được tải tối đa 5 ảnh banner.',
+            'banner_images.*.image' => 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.',
+            'banner_images.*.mimes' => 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.',
+            'banner_images.*.max' => 'Mỗi ảnh banner không được vượt quá 4 MB.',
+        ]);
+        $settings = SiteSettings::all();
+        $banners = $settings['banner_images'];
+        $files = $request->file('banner_images');
+        if (count($banners) + count($files) > 10) {
+            throw ValidationException::withMessages(['banner_images' => 'Tối đa 10 banner. Vui lòng xóa bớt ảnh trước khi thêm.']);
+        }
+        $newPaths = [];
+        try {
+            foreach ($files as $file) {
+                $path = ImageOptimizer::store($file, 'banner-images', 1920);
+                $newPaths[] = $path;
+                if (! Storage::disk('public')->exists($path)) {
+                    throw new \RuntimeException('Không thể lưu ảnh banner.');
+                }
+                $banners[] = [
+                    'id' => (string) Str::uuid(),
+                    'path' => $path,
+                    'alt' => $settings['brand_name'].' - Banner '.(count($banners) + 1),
+                ];
+            }
+            SiteSettings::save(array_merge($settings, ['banner_images' => $banners]));
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($newPaths);
+            throw $exception;
+        }
+        return redirect()->route('admin.settings')->with('success', 'Đã thêm ảnh banner trang chủ.');
+    }
+
+    public function reorderBannerImages(Request $request)
+    {
+        $settings = SiteSettings::all();
+        $banners = collect($settings['banner_images'])->keyBy('id');
+        $data = $request->validate([
+            'order' => ['required', 'array', 'min:1', 'max:10'],
+            'order.*' => ['required', 'string', 'distinct', Rule::in($banners->keys()->all())],
+            'alts' => ['nullable', 'array'],
+            'alts.*' => ['nullable', 'string', 'max:255'],
+        ]);
+        if (count($data['order']) !== $banners->count()) {
+            throw ValidationException::withMessages(['order' => 'Danh sách banner đã thay đổi. Vui lòng tải lại trang rồi thử lại.']);
+        }
+        $ordered = collect($data['order'])->map(function ($id) use ($banners, $data) {
+            $banner = $banners[$id];
+            $alt = trim($data['alts'][$id] ?? '');
+            if ($alt !== '') $banner['alt'] = $alt;
+            return $banner;
+        })->values()->all();
+        SiteSettings::save(array_merge($settings, ['banner_images' => $ordered]));
+        return redirect()->route('admin.settings')->with('success', 'Đã lưu thứ tự và mô tả ảnh banner.');
+    }
+
+    public function deleteBannerImage(string $banner)
+    {
+        $settings = SiteSettings::all();
+        $image = collect($settings['banner_images'])->firstWhere('id', $banner);
+        abort_unless($image, 404);
+        $remaining = collect($settings['banner_images'])->reject(fn ($item) => $item['id'] === $banner)->values()->all();
+        SiteSettings::save(array_merge($settings, ['banner_images' => $remaining]));
+        if (Str::startsWith($image['path'], 'banner-images/')) Storage::disk('public')->delete($image['path']);
+        return redirect()->route('admin.settings')->with('success', 'Đã xóa ảnh banner.');
     }
 
     private function removeFile(?string $path): void

@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title') · Quản trị SEO</title>
     <x-tailwind-head css="tailwind-admin.css" />
+    @stack('styles')
 </head>
 <body class="font-sans antialiased {{ request()->routeIs('admin.events.create', 'admin.events.edit') ? 'event-editor-page' : '' }}">
 <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -24,7 +25,8 @@
         <a class="nav-item {{ request()->routeIs('admin.categories*') ? 'active' : '' }}" href="{{ route('admin.categories') }}"><span class="nav-icon">◇</span><span>Dịch vụ & danh mục</span></a>
 
         <div class="nav-section-label">Website</div>
-        <a class="nav-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ route('admin.settings') }}"><span class="nav-icon">⚙</span><span>Thông tin liên hệ</span></a>
+        <a class="nav-item {{ request()->routeIs('admin.videos.*') ? 'active' : '' }}" href="{{ route('admin.videos.index') }}"><span class="nav-icon">▷</span><span>Video biểu diễn</span></a>
+        <a class="nav-item {{ request()->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ route('admin.settings') }}"><span class="nav-icon">⚙</span><span>Cài đặt website</span></a>
         <a class="nav-item" href="{{ route('home') }}" target="_blank" rel="noopener"><span class="nav-icon">↗</span><span>Xem website</span></a>
     </nav>
 

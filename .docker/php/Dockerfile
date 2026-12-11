@@ -6,6 +6,7 @@ ARG APP_UID=1000
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git \
+        ffmpeg \
         libfreetype6-dev \
         libicu-dev \
         libjpeg62-turbo-dev \

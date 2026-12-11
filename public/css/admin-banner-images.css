@@ -1,0 +1,12 @@
+.banner-images-settings { margin-bottom: 24px; }
+.banner-images-settings .form-help { display: block; margin: 10px 0; line-height: 1.6; }
+.banner-upload-previews { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,240px)); gap: 12px; margin: 16px 0; }
+.banner-upload-previews img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #fff6e9; border: 1px solid #e7cfb8; border-radius: 10px; }
+.banner-image-list { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 16px; }
+.banner-image-row { display: grid; grid-template-columns: minmax(180px,280px) minmax(0,1fr); align-items: center; gap: 24px; padding: 16px; border: 1px solid #e7cfb8; border-radius: 14px; }
+.banner-image-row > img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #fff6e9; border-radius: 8px; }
+.banner-image-fields .form-label { display: block; margin-top: 10px; }
+.banner-image-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.banner-image-actions form { margin: 0; }
+.banner-images-settings button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 720px) { .banner-image-row { grid-template-columns: 1fr; gap: 16px; } }

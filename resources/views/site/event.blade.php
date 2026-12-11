@@ -56,6 +56,10 @@
 @section('og_type', 'article')
 @if($thumbnailSeoUrl) @section('og_image', $thumbnailSeoUrl) @endif
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/event-lightbox.css') }}?v={{ filemtime(public_path('css/event-lightbox.css')) }}">
+@endpush
+
 @section('content')
 <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 <x-navigation-trail :category="$event->category" :current="$event->title" />
@@ -69,13 +73,29 @@
         @if($productImages->isNotEmpty())
             <div class="event-product-gallery" data-product-gallery>
                 <div class="event-product-main">
-                    <img src="{{ $productImages->first()['src'] }}" alt="{{ $productImages->first()['alt'] }}" data-product-main fetchpriority="high" decoding="async" style="object-fit:{{ $productImages->first()['fit'] }};object-position:center {{ $productImages->first()['position_y'] }}%">
+                    <button class="event-image-expand" type="button" data-image-expand aria-label="Phóng to ảnh đang xem" aria-haspopup="dialog">
+                        <img src="{{ $productImages->first()['src'] }}" alt="{{ $productImages->first()['alt'] }}" data-product-main fetchpriority="high" decoding="async" style="object-fit:{{ $productImages->first()['fit'] }};object-position:center {{ $productImages->first()['position_y'] }}%">
+                    </button>
                     @if($productImages->count() > 1)
                         <button class="event-gallery-arrow previous" type="button" data-gallery-previous aria-label="Xem ảnh trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
                         <button class="event-gallery-arrow next" type="button" data-gallery-next aria-label="Xem ảnh tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
                         <span class="event-gallery-counter"><b data-gallery-current>1</b>/{{ $productImages->count() }}</span>
                     @endif
                 </div>
+                <dialog class="event-lightbox" data-image-lightbox aria-label="Xem ảnh phóng to">
+                    <button class="event-lightbox-close" type="button" data-lightbox-close aria-label="Đóng ảnh phóng to" autofocus>×</button>
+                    <div class="event-lightbox-viewport" data-lightbox-viewport>
+                        <img class="event-lightbox-image" data-lightbox-image alt="">
+                    </div>
+                    @if($productImages->count() > 1)
+                        <button class="event-lightbox-arrow previous" type="button" data-lightbox-previous aria-label="Ảnh trước">‹</button>
+                        <button class="event-lightbox-arrow next" type="button" data-lightbox-next aria-label="Ảnh tiếp theo">›</button>
+                    @endif
+                    <div class="event-lightbox-toolbar">
+                        <button type="button" data-lightbox-zoom aria-pressed="false">Phóng to hơn</button>
+                        <span data-lightbox-caption aria-live="polite"></span>
+                    </div>
+                </dialog>
                 @if($productImages->count() > 1)
                     <div class="event-product-thumbnails" aria-label="Chọn ảnh để xem">
                         @foreach($productImages as $index => $image)
@@ -152,6 +172,7 @@ document.querySelectorAll('[data-product-gallery]').forEach(gallery => {
     let activeIndex = 0;
 
     const showImage = index => {
+        if (!thumbnails.length) return;
         activeIndex = (index + thumbnails.length) % thumbnails.length;
         const button = thumbnails[activeIndex];
         mainImage.src = button.dataset.productSrc;
@@ -188,4 +209,5 @@ document.querySelectorAll('[data-product-gallery]').forEach(gallery => {
     mainImage.addEventListener('pointercancel', () => swipeStartX = null);
 });
 </script>
+<script src="{{ asset('js/event-lightbox.js') }}?v={{ filemtime(public_path('js/event-lightbox.js')) }}" defer></script>
 @endsection

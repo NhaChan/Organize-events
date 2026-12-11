@@ -1,0 +1,25 @@
+.event-image-expand { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.event-image-expand:focus-visible { outline: 3px solid #a04b1e; outline-offset: -4px; }
+html.event-lightbox-open { overflow: hidden; }
+.event-lightbox { position: fixed; inset: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; padding: 64px 64px 80px; border: 0; color: #fff; background: #17110ff5; }
+.event-lightbox::backdrop { background: #17110f; }
+.event-lightbox[open] { display: flex; flex-direction: column; }
+.event-lightbox-viewport { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; overflow: auto; touch-action: pan-x pan-y pinch-zoom; }
+.event-lightbox-image { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; cursor: zoom-in; }
+.event-lightbox-viewport.is-zoomed { display: block; }
+.event-lightbox-viewport.is-zoomed .event-lightbox-image { width: 200%; height: 200%; max-width: none; object-fit: contain; cursor: zoom-out; }
+.event-lightbox button { font: inherit; color: #fff; border: 1px solid #ffffff60; border-radius: 10px; background: #51351ff0; cursor: pointer; }
+.event-lightbox button:hover { background: #89522e; }
+.event-lightbox button:focus-visible { outline: 3px solid #efbf83; outline-offset: 3px; }
+.event-lightbox-close { position: absolute; top: 12px; right: 16px; width: 44px; height: 44px; font-size: 30px !important; line-height: 1; }
+.event-lightbox-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 52px; font-size: 32px !important; }
+.event-lightbox-arrow.previous { left: 10px; }
+.event-lightbox-arrow.next { right: 10px; }
+.event-lightbox-toolbar { position: absolute; bottom: max(14px,env(safe-area-inset-bottom)); left: 64px; right: 64px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.event-lightbox-toolbar button { flex: none; padding: 10px 14px; min-height: 44px; }
+.event-lightbox-toolbar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .85rem; }
+@media (max-width: 720px) {
+    .event-lightbox { padding: 64px 10px 90px; }
+    .event-lightbox-toolbar { left: 12px; right: 12px; gap: 10px; }
+    .event-lightbox-toolbar span { font-size: .75rem; }
+}

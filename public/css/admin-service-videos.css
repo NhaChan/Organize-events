@@ -1,0 +1,5 @@
+[data-service-video-upload] .form-help { display: block; margin-top: 8px; line-height: 1.6; }
+.service-video-upload-previews { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.service-video-upload-previews video, .service-video-upload-previews img { width: min(100%,400px); max-height: 260px; object-fit: contain; background: #f5eee6; border-radius: 10px; }
+.service-video-upload-previews [hidden] { display: none; }
+[data-service-video-upload] button:disabled { opacity: .6; cursor: wait; }

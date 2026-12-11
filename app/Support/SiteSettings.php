@@ -17,6 +17,8 @@ class SiteSettings
             'zalo' => null,
             'address' => 'Nguyễn Văn Quỳ, Phường Phú Thuận, Quận 7, TP. Hồ Chí Minh',
             'about' => 'Chuyên trang trí và cung cấp dịch vụ giải trí cho sinh nhật, thôi nôi, khai trương, trường học và sự kiện gia đình.',
+            'banner_images' => [],
+            'service_videos' => [],
             'seo_indexing' => (bool) config('seo.indexing_enabled'),
             'robots_allow' => implode("\n", config('seo.robots.allow', [])),
             'robots_disallow' => implode("\n", config('seo.robots.disallow', [])),
@@ -32,6 +34,9 @@ class SiteSettings
 
     public static function save(array $data): void
     {
-        Storage::disk('local')->put('site-settings.json', json_encode(array_merge(self::defaults(), $data), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $saved = Storage::disk('local')->put('site-settings.json', json_encode(array_merge(self::defaults(), $data), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        if (! $saved) {
+            throw new \RuntimeException('Không thể lưu cấu hình website.');
+        }
     }
 }

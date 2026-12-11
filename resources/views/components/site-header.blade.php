@@ -3,7 +3,7 @@
 <header class="site-header">
     <div class="site-nav">
         <a class="brand header-brand" href="{{ route('home') }}" aria-label="{{ $settings['brand_name'] }}">
-            <img class="header-logo" src="{{ asset('images/minh-trieu-transparent.png') }}?v={{ filemtime(public_path('images/minh-trieu-transparent.png')) }}" alt="{{ $settings['brand_name'] }}" width="1254" height="1254" decoding="async" fetchpriority="high">
+            <img class="header-logo" src="{{ asset('images/minh-trieu-logo-web.webp') }}?v={{ filemtime(public_path('images/minh-trieu-logo-web.webp')) }}" alt="{{ $settings['brand_name'] }}" width="512" height="512" decoding="async" fetchpriority="high">
         </a>
 
         <button class="menu-button" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-navigation" data-menu-toggle>☰</button>

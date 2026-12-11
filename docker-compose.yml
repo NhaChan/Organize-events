@@ -22,16 +22,18 @@ services:
     volumes:
       - ./:/var/www/html:ro
       - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - /home/ubuntu/minhtrieu-tls/www:/var/www/certbot:ro
+      - /home/ubuntu/minhtrieu-tls/conf:/etc/letsencrypt:ro
     depends_on:
       - app
     networks:
       - event-blog
 
   mysql:
-    image: mysql:latest
+    image: mysql@sha256:66aec17cd21a956029b83f083b813073859e8355dc1a00e55df6ba02f0e32345
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-event_blog}
       MYSQL_USER: ${DB_USERNAME:-event_blog}
@@ -49,7 +51,7 @@ services:
       - event-blog
 
   backup:
-    image: mysql:latest
+    image: mysql@sha256:66aec17cd21a956029b83f083b813073859e8355dc1a00e55df6ba02f0e32345
     restart: unless-stopped
     entrypoint: ["/bin/bash", "/opt/backup/backup.sh"]
     command: ["loop"]
@@ -57,8 +59,8 @@ services:
       TZ: ${BACKUP_TIMEZONE:-Asia/Ho_Chi_Minh}
       BACKUP_TIME: ${BACKUP_TIME:-03:00}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
-      BACKUP_UID: ${BACKUP_UID:-1000}
-      BACKUP_GID: ${BACKUP_GID:-1000}
+      BACKUP_UID: ${BACKUP_UID:-1001}
+      BACKUP_GID: ${BACKUP_GID:-1001}
       DB_HOST: mysql
       DB_PORT: 3306
       DB_DATABASE: ${DB_DATABASE:-event_blog}
